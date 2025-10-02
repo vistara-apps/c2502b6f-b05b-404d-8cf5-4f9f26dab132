@@ -6,16 +6,36 @@ import { SearchBar } from '@/components/features/SearchBar';
 import { RouteCard } from '@/components/features/RouteCard';
 import { AlertBanner } from '@/components/features/AlertBanner';
 import { Button } from '@/components/ui/Button';
+import { LoginPrompt } from '@/components/auth/LoginPrompt';
+import { useUserContext } from '@/components/providers/UserProvider';
 import { mockRouteOptions, mockAlerts } from '@/lib/mock-data';
 import { SORT_OPTIONS } from '@/lib/constants';
 import type { RouteOption } from '@/lib/types';
 import { TrendingUp, Zap, DollarSign } from 'lucide-react';
 
 export default function HomePage() {
+  const { user, isAuthenticated, isLoading } = useUserContext();
   const [routes, setRoutes] = useState<RouteOption[]>([]);
   const [alerts] = useState(mockAlerts);
   const [sortBy, setSortBy] = useState<'balanced' | 'fastest' | 'cheapest'>('balanced');
   const [isSearching, setIsSearching] = useState(false);
+
+  // Show login prompt if not authenticated
+  if (!isAuthenticated && !isLoading) {
+    return <LoginPrompt />;
+  }
+
+  // Show loading state while checking authentication
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-8 h-8 border-4 border-accent border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-muted">Loading RouteRover...</p>
+        </div>
+      </div>
+    );
+  }
 
   const handleSearch = (origin: string, destination: string) => {
     setIsSearching(true);
@@ -42,6 +62,9 @@ export default function HomePage() {
         <div className="mb-6">
           <h1 className="text-3xl font-bold mb-2">RouteRover</h1>
           <p className="text-muted">One app. All transit. Best route, best price.</p>
+          {user && (
+            <p className="text-sm text-accent mt-1">Welcome back, {user.username || 'traveler'}!</p>
+          )}
         </div>
 
         {/* Alerts */}

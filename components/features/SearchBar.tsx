@@ -1,57 +1,95 @@
-'use client';
+'use client'
 
-import { useState } from 'react';
-import { Search, MapPin } from 'lucide-react';
+import { useState } from 'react'
+import { Search, MapPin, Navigation } from 'lucide-react'
+import { Button } from '@/components/ui/Button'
+import { cn } from '@/lib/utils'
 
 interface SearchBarProps {
-  onSearch: (origin: string, destination: string) => void;
-  defaultOrigin?: string;
-  defaultDestination?: string;
+  onSearch: (origin: string, destination: string) => void
+  className?: string
 }
 
-export function SearchBar({ onSearch, defaultOrigin = '', defaultDestination = '' }: SearchBarProps) {
-  const [origin, setOrigin] = useState(defaultOrigin);
-  const [destination, setDestination] = useState(defaultDestination);
+export function SearchBar({ onSearch, className }: SearchBarProps) {
+  const [origin, setOrigin] = useState('')
+  const [destination, setDestination] = useState('')
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (origin && destination) {
-      onSearch(origin, destination);
+  const handleSearch = () => {
+    if (origin.trim() && destination.trim()) {
+      onSearch(origin.trim(), destination.trim())
     }
-  };
+  }
+
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      handleSearch()
+    }
+  }
+
+  const useCurrentLocation = () => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          // In a real app, you'd reverse geocode this
+          setOrigin('Current Location')
+        },
+        (error) => {
+          console.error('Error getting location:', error)
+        }
+      )
+    }
+  }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3">
+    <div className={cn('space-y-3', className)}>
+      {/* Origin */}
       <div className="relative">
-        <MapPin size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+          <MapPin size={16} className="text-muted" />
+        </div>
         <input
           type="text"
+          placeholder="From (e.g., Times Square)"
           value={origin}
           onChange={(e) => setOrigin(e.target.value)}
-          placeholder="From (e.g., Home, Current Location)"
-          className="w-full pl-10 pr-4 py-3 bg-surface border border-border rounded-lg text-fg placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent"
+          onKeyPress={handleKeyPress}
+          className="w-full pl-10 pr-12 py-3 bg-surface border border-border rounded-lg text-foreground placeholder-muted focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent"
         />
+        <button
+          onClick={useCurrentLocation}
+          className="absolute inset-y-0 right-0 pr-3 flex items-center text-muted hover:text-accent transition-colors"
+          title="Use current location"
+        >
+          <Navigation size={16} />
+        </button>
       </div>
 
+      {/* Destination */}
       <div className="relative">
-        <MapPin size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+          <MapPin size={16} className="text-muted" />
+        </div>
         <input
           type="text"
+          placeholder="To (e.g., Central Park)"
           value={destination}
           onChange={(e) => setDestination(e.target.value)}
-          placeholder="To (e.g., Work, Airport)"
-          className="w-full pl-10 pr-4 py-3 bg-surface border border-border rounded-lg text-fg placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent"
+          onKeyPress={handleKeyPress}
+          className="w-full pl-10 py-3 bg-surface border border-border rounded-lg text-foreground placeholder-muted focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent"
         />
       </div>
 
-      <button
-        type="submit"
-        className="w-full btn-primary flex items-center justify-center gap-2"
-        disabled={!origin || !destination}
+      {/* Search Button */}
+      <Button
+        onClick={handleSearch}
+        disabled={!origin.trim() || !destination.trim()}
+        className="w-full py-3"
+        variant="primary"
       >
-        <Search size={18} />
-        Search Routes
-      </button>
-    </form>
-  );
+        <Search size={16} className="mr-2" />
+        Find Routes
+      </Button>
+    </div>
+  )
 }
+
