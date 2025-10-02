@@ -1,0 +1,131 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String   @id @default(cuid())
+  fid            String   @unique
+  walletAddress  String   @unique
+  username       String?
+  avatar         String?
+  createdAt      DateTime @default(now())
+  preferences    String   @default("{}")
+
+  // Relations
+  savedRoutes    SavedRoute[]
+  tripHistory    TripHistory[]
+  alerts         Alert[]
+
+  @@map("users")
+}
+
+model SavedRoute {
+  id                 String   @id @default(cuid())
+  userId             String
+  routeName          String
+  origin             String
+  destination        String
+  preferredModes     String   @default("[]") // Array of TransitMode
+  notificationsEnabled Boolean @default(true)
+  createdAt          DateTime @default(now())
+
+  // Relations
+  user               User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tripHistory        TripHistory[]
+  alerts             Alert[]
+
+  @@map("saved_routes")
+}
+
+model TripHistory {
+  id            String   @id @default(cuid())
+  userId        String
+  savedRouteId  String?
+  origin        String
+  destination   String
+  modes         String   @default("[]") // Array of TransitMode
+  totalCost     Float
+  duration      Int      // in minutes
+  timestamp     DateTime @default(now())
+
+  // Relations
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  savedRoute    SavedRoute?  @relation(fields: [savedRouteId], references: [id], onDelete: SetNull)
+
+  @@map("trip_history")
+}
+
+model TransitProvider {
+  id             String @id @default(cuid())
+  name           String
+  type           String // TransitMode
+  apiEndpoint    String?
+  logoUrl        String?
+  supportedCities String @default("[]") // Array of strings
+
+  // Relations
+  routeOptions   RouteOption[]
+  promotions     PricingPromotion[]
+
+  @@map("transit_providers")
+}
+
+model RouteOption {
+  id           String   @id @default(cuid())
+  providerId   String
+  origin       String
+  destination  String
+  mode         String   // TransitMode
+  cost         Float
+  duration     Int      // in minutes
+  transfers    Int      @default(0)
+  eta          DateTime
+  status       String   @default("on-time") // RouteStatus
+  fetchedAt    DateTime @default(now())
+  steps        String?  // Array of RouteStep
+
+  // Relations
+  provider     TransitProvider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  @@map("route_options")
+}
+
+model Alert {
+  id           String   @id @default(cuid())
+  userId       String
+  savedRouteId String?
+  alertType    String   // AlertType
+  message      String
+  severity     String   @default("info") // 'info' | 'warning' | 'error'
+  timestamp    DateTime @default(now())
+  isRead       Boolean  @default(false)
+
+  // Relations
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  savedRoute   SavedRoute?  @relation(fields: [savedRouteId], references: [id], onDelete: SetNull)
+
+  @@map("alerts")
+}
+
+model PricingPromotion {
+  id             String   @id @default(cuid())
+  providerId     String
+  promoCode      String?
+  discountPercent Float
+  validFrom      DateTime
+  validUntil     DateTime
+  description    String
+
+  // Relations
+  provider       TransitProvider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  @@map("pricing_promotions")
+}
