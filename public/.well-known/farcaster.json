@@ -1,0 +1,30 @@
+{
+  "accountAssociation": {
+    "header": "",
+    "payload": "",
+    "signature": ""
+  },
+  "frame": {
+    "version": "1",
+    "name": "RouteRover",
+    "subtitle": "Built with Zara",
+    "description": "RouteRover is a Base Mini App built with Zara.",
+    "iconUrl": "https://0co.to/images/zara-2.png",
+    "homeUrl": "https://c2502b6fb05b404d8cf54f9f26dab132-cggq.vercel.app",
+    "splashImageUrl": "https://c2502b6fb05b404d8cf54f9f26dab132-cggq.vercel.app/splash.png",
+    "splashBackgroundColor": "#000000",
+    "heroImageUrl": "https://c2502b6fb05b404d8cf54f9f26dab132-cggq.vercel.app/image.png",
+    "tagline": "RouteRover",
+    "screenshotUrls": [
+      "https://c2502b6fb05b404d8cf54f9f26dab132-cggq.vercel.app/screenshot.png",
+      "https://c2502b6fb05b404d8cf54f9f26dab132-cggq.vercel.app/screenshot.png"
+    ],
+    "primaryCategory": "social",
+    "tags": [
+      "base",
+      "miniapp",
+      "onchainkit"
+    ],
+    "webhookUrl": "https://c2502b6fb05b404d8cf54f9f26dab132-cggq.vercel.app/api/webhook"
+  }
+}
